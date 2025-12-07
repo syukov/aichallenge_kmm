@@ -12,9 +12,7 @@ import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.example.kmm_webasm.SERVER_PORT
-import org.example.kmm_webasm.models.ChatMessage
-import org.example.kmm_webasm.server_api.messages.ChatRequest
-import org.example.kmm_webasm.server_api.messages.ChatResponse
+import org.example.kmm_webasm.server_api.messages.ServerApi
 
 class ApiClient {
     private val client = HttpClient(Js) {
@@ -28,11 +26,11 @@ class ApiClient {
 
     private val baseUrl = "http://localhost:$SERVER_PORT"
 
-    suspend fun sendMessage(messages: List<ChatMessage>): Result<ChatResponse> {
+    suspend fun sendMessage(
+        request: ServerApi.Send.Request,
+    ): Result<ServerApi.Send.Response> {
         return try {
-            val request = ChatRequest(messages = messages)
-
-            val httpResponse = client.post("$baseUrl/api/messages") {
+            val httpResponse = client.post("$baseUrl/api/send") {
                 contentType(ContentType.Application.Json)
                 setBody(request)
             }
@@ -43,7 +41,7 @@ class ApiClient {
                     Exception("Server error (${httpResponse.status.value}): $errorBody")
                 )
             } else {
-                val response: ChatResponse = httpResponse.body()
+                val response: ServerApi.Send.Response = httpResponse.body()
                 Result.success(response)
             }
         } catch (e: Exception) {

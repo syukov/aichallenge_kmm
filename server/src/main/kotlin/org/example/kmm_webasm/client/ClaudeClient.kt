@@ -14,8 +14,6 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import org.example.kmm_webasm.models.ChatMessage
-import org.example.kmm_webasm.models.MessageRole
 
 class ClaudeClient(private val apiKey: String) {
     private val client = HttpClient(CIO) {
@@ -30,24 +28,7 @@ class ClaudeClient(private val apiKey: String) {
         }
     }
 
-    suspend fun messages(chatHistory: List<ChatMessage>): String {
-        // Преобразуем ChatMessage в формат Claude API
-        val claudeMessages = chatHistory.map { chatMessage ->
-            ClaudeRequest.Message(
-                role = when (chatMessage.role) {
-                    MessageRole.USER -> "user"
-                    MessageRole.ASSISTANT -> "assistant"
-                },
-                content = chatMessage.content
-            )
-        }
-
-        val request = ClaudeRequest(
-            model = "claude-3-haiku-20240307",
-            messages = claudeMessages,
-            maxTokens = 1024
-        )
-
+    suspend fun messages(request: ClaudeRequest): String {
         try {
             val httpResponse = client.post("https://api.anthropic.com/v1/messages") {
                 header("x-api-key", apiKey)

@@ -6,10 +6,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ClaudeRequest(
     val model: String,
+    val system: List<SystemMessage>,
     val messages: List<Message>,
     @SerialName("max_tokens")
     val maxTokens: Int
 ) {
+    @Serializable
+    data class SystemMessage(
+        val type: String,
+        val text: String
+    )
+
     @Serializable
     data class Message(
         val role: String,

@@ -1,5 +1,6 @@
 package org.example.kmm_webasm.ui.screens
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -11,6 +12,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -20,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.kmm_webasm.ui.components.MessageInput
 import org.example.kmm_webasm.ui.components.MessageList
+import org.example.kmm_webasm.ui.components.SystemPromptInput
 import org.example.kmm_webasm.viewmodel.ChatViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,41 +42,54 @@ fun ChatScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text("Чат с ИИ") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        Scaffold(
+            modifier = modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { Text("Чат с ИИ") },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
                 )
-            )
-        },
-        snackbarHost = {
-            SnackbarHost(snackbarHostState) { data ->
-                Snackbar(
-                    snackbarData = data,
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+            },
+            snackbarHost = {
+                SnackbarHost(snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            },
+            bottomBar = {
+                MessageInput(
+                    value = state.currentInput,
+                    onValueChange = viewModel::onMessageChange,
+                    onSend = viewModel::sendMessage,
+                    enabled = !state.isLoading
                 )
             }
-        },
-        bottomBar = {
-            MessageInput(
-                value = state.currentInput,
-                onValueChange = viewModel::onMessageChange,
-                onSend = viewModel::sendMessage,
-                enabled = !state.isLoading
-            )
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+
+                SystemPromptInput(
+                    value = state.systemPrompt.text,
+                    onValueChange = viewModel::onSystemPromptChange,
+                )
+
+                MessageList(
+                    messages = state.messages,
+                    isLoading = state.isLoading,
+                    modifier = Modifier
+                        .fillMaxSize()
+                )
+            }
         }
-    ) { paddingValues ->
-        MessageList(
-            messages = state.messages,
-            isLoading = state.isLoading,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        )
     }
 }

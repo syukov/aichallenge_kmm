@@ -10,10 +10,13 @@ import kotlinx.coroutines.launch
 import org.example.kmm_webasm.api.ApiClient
 import org.example.kmm_webasm.models.ChatMessage
 import org.example.kmm_webasm.models.MessageRole
+import org.example.kmm_webasm.models.SystemPrompt
+import org.example.kmm_webasm.server_api.messages.ServerApi
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
 data class ChatScreenState(
+    val systemPrompt: SystemPrompt = SystemPrompt(""),
     val messages: List<ChatMessage> = emptyList(),
     val currentInput: String = "",
     val isLoading: Boolean = false,
@@ -25,6 +28,10 @@ class ChatViewModel : ViewModel() {
 
     private val _state = MutableStateFlow(ChatScreenState())
     val state: StateFlow<ChatScreenState> = _state.asStateFlow()
+
+    fun onSystemPromptChange(text: String) {
+        _state.update { it.copy(systemPrompt = SystemPrompt(text)) }
+    }
 
     fun onMessageChange(text: String) {
         _state.update { it.copy(currentInput = text) }
@@ -54,9 +61,15 @@ class ChatViewModel : ViewModel() {
                     )
                 }
 
+                val request = _state.value.let {
+                    ServerApi.Send.Request(
+                        systemPrompt = it.systemPrompt,
+                        messages = it.messages,
+                    )
+                }
+
                 // Отправляем запрос к API с полной историей сообщений
-                val history = _state.value.messages
-                val result = apiClient.sendMessage(history)
+                val result = apiClient.sendMessage(request)
 
                 result.fold(
                     onSuccess = { response ->

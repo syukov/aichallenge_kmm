@@ -49,8 +49,7 @@ fun Application.configureServer(apiKey: String) {
 
     routing {
         get("/") { call.respondText("Ktor: ${Greeting().greet()}") }
-        get("/testapi", messagesApiHandler.handleTest())
 
-        post("/api/messages", messagesApiHandler.handle())
+        post("/api/send", messagesApiHandler.handle())
     }
 }
