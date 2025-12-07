@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.ktor)
+    alias(libs.plugins.kotlinSerialization)
     application
 }
 
@@ -16,8 +17,55 @@ application {
 dependencies {
     implementation(projects.shared)
     implementation(libs.logback)
-    implementation(libs.ktor.serverCore)
-    implementation(libs.ktor.serverNetty)
-    testImplementation(libs.ktor.serverTestHost)
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.cors)
+    implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.contentNegotiation)
+    implementation(libs.ktor.serializationKotlinxJson)
+
+
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.contentNegotiation)
+    implementation(libs.ktor.client.logging)
+
+    implementation(libs.kotlinx.serialization)
+
+
+    testImplementation(libs.ktor.server.testHost)
     testImplementation(libs.kotlin.testJunit)
+}
+
+
+// Настройка run task для передачи API ключа
+tasks.named<JavaExec>("run") {
+    val envVars = loadEnvFile()
+
+    // Приоритет: системная переменная окружения -> .env файл
+    val apiKey = System.getenv("ANTHROPIC_API_KEY")
+        ?: envVars["ANTHROPIC_API_KEY"]
+        ?: ""
+
+    environment("ANTHROPIC_API_KEY", apiKey)
+
+    if (apiKey.isEmpty()) {
+        project.logger.error("⚠️  ANTHROPIC_API_KEY не найден ни в переменных окружения, ни в .env файле")
+    } else {
+        project.logger.info("✓ ANTHROPIC_API_KEY загружен")
+    }
+}
+
+
+// Функция для чтения .env файла
+fun loadEnvFile(): Map<String, String> {
+    val envFile = file("${project.rootDir}/.env")
+    if (!envFile.exists()) {
+        return emptyMap()
+    }
+    return envFile.readLines()
+        .filter { it.isNotBlank() && !it.startsWith("#") && it.contains("=") }
+        .associate {
+            val (key, value) = it.split("=", limit = 2)
+            key.trim() to value.trim()
+        }
 }

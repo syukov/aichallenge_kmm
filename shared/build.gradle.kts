@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -19,6 +19,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.kotlinx.serialization)
             // put your Multiplatform dependencies here
         }
         commonTest.dependencies {
