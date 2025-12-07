@@ -54,8 +54,9 @@ class ChatViewModel : ViewModel() {
                     )
                 }
 
-                // Отправляем запрос к API
-                val result = apiClient.sendMessage(messageText)
+                // Отправляем запрос к API с полной историей сообщений
+                val history = _state.value.messages
+                val result = apiClient.sendMessage(history)
 
                 result.fold(
                     onSuccess = { response ->

@@ -5,6 +5,8 @@ import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.RoutingHandler
 import org.example.kmm_webasm.client.ClaudeClient
+import org.example.kmm_webasm.models.ChatMessage
+import org.example.kmm_webasm.models.MessageRole
 import org.example.kmm_webasm.server_api.messages.ChatRequest
 import org.example.kmm_webasm.server_api.messages.ChatResponse
 
@@ -14,10 +16,16 @@ class MessagesApiHandler(
 
     fun handleTest(): RoutingHandler = {
         try {
-            val request = ChatRequest("Привет, что ты умеешь?")
+            val testMessage = ChatMessage(
+                id = "test-1",
+                role = MessageRole.USER,
+                content = "Привет, что ты умеешь?",
+                timestamp = System.currentTimeMillis()
+            )
+            val request = ChatRequest(messages = listOf(testMessage))
 
             // Отправляем сообщение в Claude API
-            val claudeResponse = claudeClient.messages(request.message)
+            val claudeResponse = claudeClient.messages(request.messages)
 
             val response = ChatResponse(
                 response = claudeResponse
@@ -36,8 +44,8 @@ class MessagesApiHandler(
         try {
             val request = call.receive<ChatRequest>()
 
-            // Отправляем сообщение в Claude API
-            val claudeResponse = claudeClient.messages(request.message)
+            // Отправляем всю историю сообщений в Claude API
+            val claudeResponse = claudeClient.messages(request.messages)
 
             val response = ChatResponse(
                 response = claudeResponse
