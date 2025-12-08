@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.example.kmm_webasm.api.ApiClient
+import org.example.kmm_webasm.client.ApiClient
 import org.example.kmm_webasm.models.ChatMessage
 import org.example.kmm_webasm.models.MessageRole
 import org.example.kmm_webasm.models.SystemPrompt
@@ -24,6 +24,7 @@ data class ChatScreenState(
 )
 
 class ChatViewModel : ViewModel() {
+
     private val apiClient = ApiClient()
 
     private val _state = MutableStateFlow(ChatScreenState())

@@ -24,6 +24,15 @@ import org.example.kmm_webasm.ui.components.MessageInput
 import org.example.kmm_webasm.ui.components.MessageList
 import org.example.kmm_webasm.ui.components.SystemPromptInput
 import org.example.kmm_webasm.viewmodel.ChatViewModel
+import org.jetbrains.compose.ui.tooling.preview.Preview
+
+@Preview
+@Composable
+fun Preview() {
+    MaterialTheme {
+        ChatScreen()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

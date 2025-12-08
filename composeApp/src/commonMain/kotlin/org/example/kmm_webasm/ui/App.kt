@@ -1,4 +1,4 @@
-package org.example.kmm_webasm
+package org.example.kmm_webasm.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
