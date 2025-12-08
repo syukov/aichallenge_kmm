@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,11 +72,12 @@ fun MessageInput(
         )
 
         Button(
+            shape = MaterialTheme.shapes.extraLarge,
             onClick = onSend,
             enabled = enabled && value.isNotBlank(),
             modifier = Modifier.padding(start = 8.dp)
         ) {
-            Text("send")
+            Text("Отправить")
         }
     }
 }

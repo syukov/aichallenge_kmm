@@ -6,7 +6,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.RoutingHandler
 import org.example.kmm_webasm.client.ClaudeClient
 import org.example.kmm_webasm.client.ClaudeRequest
-import org.example.kmm_webasm.client.ClaudeRequest.SystemMessage
 import org.example.kmm_webasm.server_api.ServerApi
 
 class MessagesApiHandler(
@@ -17,12 +16,12 @@ class MessagesApiHandler(
         try {
             val serverApiRequest = call.receive<ServerApi.Send.Request>()
 
-            val systemMessages = listOf(
-                SystemMessage(
-                    type = "text",
-                    text = serverApiRequest.systemPrompt.text
-                )
-            ).filter { it.text.isNotBlank() }
+            val systemPrompt = serverApiRequest.systemPrompt
+            val systemMessages = if (systemPrompt == null) {
+                emptyList()
+            } else {
+                listOf(ClaudeRequest.SystemMessage(type = "text", text = systemPrompt))
+            }
 
             val messages = serverApiRequest.messages.map { chatMessage ->
                 ClaudeRequest.Message(
@@ -37,6 +36,7 @@ class MessagesApiHandler(
             val request = ClaudeRequest(
                 model = "claude-3-haiku-20240307",
                 system = systemMessages,
+                temperature = serverApiRequest.temperature,
                 messages = messages,
                 maxTokens = 1024
             )

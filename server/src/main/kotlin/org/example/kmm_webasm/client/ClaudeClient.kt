@@ -21,6 +21,7 @@ class ClaudeClient(private val apiKey: String) {
             json(Json {
                 ignoreUnknownKeys = true
                 prettyPrint = true
+                explicitNulls = false
             })
         }
         install(Logging) {

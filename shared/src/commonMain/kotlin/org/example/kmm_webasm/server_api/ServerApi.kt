@@ -6,7 +6,8 @@ interface ServerApi {
     interface Send {
         @Serializable
         data class Request(
-            val systemPrompt: SystemPrompt,
+            val systemPrompt: String?,
+            val temperature: Float?,
             val messages: List<ChatMessage>
         )
 
@@ -19,16 +20,9 @@ interface ServerApi {
     // MODELS: =====================================================================================
 
     @Serializable
-    data class SystemPrompt(
-        val text: String,
-    )
-
-    @Serializable
     data class ChatMessage(
-        val id: String,
         val role: MessageRole,
         val content: String,
-        val timestamp: Long
     )
 
     @Serializable

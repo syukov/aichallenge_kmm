@@ -16,11 +16,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.example.kmm_webasm.server_api.ServerApi
+import org.example.kmm_webasm.viewmodel.ChatScreenMessage
 
 @Composable
 fun MessageList(
-    messages: List<ServerApi.ChatMessage>,
+    messages: List<ChatScreenMessage>,
     isLoading: Boolean,
     modifier: Modifier = Modifier
 ) {
@@ -61,9 +61,7 @@ fun MessageList(
                 item {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-//                            .padding(16.dp)
-                        ,
+                            .fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator()

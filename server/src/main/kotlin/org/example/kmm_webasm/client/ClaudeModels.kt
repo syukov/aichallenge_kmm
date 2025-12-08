@@ -8,6 +8,7 @@ data class ClaudeRequest(
     val model: String,
     val system: List<SystemMessage>,
     val messages: List<Message>,
+    val temperature: Float?,
     @SerialName("max_tokens")
     val maxTokens: Int
 ) {

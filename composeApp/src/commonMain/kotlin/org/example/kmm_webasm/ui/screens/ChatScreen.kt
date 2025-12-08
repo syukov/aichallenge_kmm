@@ -1,8 +1,11 @@
 package org.example.kmm_webasm.ui.screens
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -22,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.kmm_webasm.ui.components.MessageInput
 import org.example.kmm_webasm.ui.components.MessageList
-import org.example.kmm_webasm.ui.components.SystemPromptInput
-import org.example.kmm_webasm.viewmodel.ChatViewModel
+import org.example.kmm_webasm.ui.components.SettingsPanel
+import org.example.kmm_webasm.viewmodel.ChatScreenViewModel
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Preview
@@ -38,7 +41,7 @@ fun Preview() {
 @Composable
 fun ChatScreen(
     modifier: Modifier = Modifier,
-    viewModel: ChatViewModel = viewModel { ChatViewModel() }
+    viewModel: ChatScreenViewModel = viewModel { ChatScreenViewModel() }
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -46,7 +49,7 @@ fun ChatScreen(
     // Показываем ошибки через Snackbar
     LaunchedEffect(state.error) {
         state.error?.let { error ->
-            snackbarHostState.showSnackbar(error)
+            snackbarHostState.showSnackbar(message = error, withDismissAction = true)
             viewModel.clearError()
         }
     }
@@ -60,7 +63,12 @@ fun ChatScreen(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                         titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+                    ),
+                    actions = {
+                        Button(onClick = viewModel::toggleSettingsPanel) {
+                            Text("Настройки")
+                        }
+                    }
                 )
             },
             snackbarHost = {
@@ -72,32 +80,45 @@ fun ChatScreen(
                     )
                 }
             },
-            bottomBar = {
-                MessageInput(
-                    value = state.currentInput,
-                    onValueChange = viewModel::onMessageChange,
-                    onSend = viewModel::sendMessage,
-                    enabled = !state.isLoading
-                )
-            }
         ) { paddingValues ->
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-
-                SystemPromptInput(
-                    value = state.systemPrompt.text,
-                    onValueChange = viewModel::onSystemPromptChange,
-                )
-
-                MessageList(
-                    messages = state.messages,
-                    isLoading = state.isLoading,
+                // Левая половина - чат
+                Column(
                     modifier = Modifier
+                        .weight(2f)
                         .fillMaxSize()
-                )
+                ) {
+                    MessageList(
+                        messages = state.messages,
+                        isLoading = state.isLoading,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                    )
+
+                    MessageInput(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = state.currentInput,
+                        onValueChange = viewModel::onMessageChange,
+                        onSend = viewModel::sendMessage,
+                        enabled = !state.isLoading
+                    )
+                }
+                if (state.isSettingsPanelOpen) {
+                    // Правая половина - панель настроек
+                    SettingsPanel(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxSize(),
+                        settings = state.setting,
+                        onSystemPromptChange = viewModel::onSystemPromptChange,
+                        onTemperatureChange = viewModel::onTemperatureChange,
+                    )
+                }
             }
         }
     }

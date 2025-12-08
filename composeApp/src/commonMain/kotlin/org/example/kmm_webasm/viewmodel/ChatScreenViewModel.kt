@@ -9,30 +9,30 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.example.kmm_webasm.client.ApiClient
 import org.example.kmm_webasm.server_api.ServerApi
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-data class ChatScreenScreenState(
-    val systemPrompt: ServerApi.SystemPrompt = ServerApi.SystemPrompt(""),
-    val messages: List<ServerApi.ChatMessage> = emptyList(),
-    val currentInput: String = "",
-    val isLoading: Boolean = false,
-    val error: String? = null
-)
-
-class ChatViewModel : ViewModel() {
+class ChatScreenViewModel : ViewModel() {
 
     private val apiClient = ApiClient()
 
-    private val _state = MutableStateFlow(ChatScreenScreenState())
-    val state: StateFlow<ChatScreenScreenState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(ChatScreenState())
+    val state: StateFlow<ChatScreenState> = _state.asStateFlow()
 
     fun onSystemPromptChange(text: String) {
-        _state.update { it.copy(systemPrompt = ServerApi.SystemPrompt(text)) }
+        _state.update { it.copy(setting = it.setting.copy(systemPrompt = text)) }
+    }
+
+    fun onTemperatureChange(text: String) {
+        _state.update { it.copy(setting = it.setting.copy(temperature = text)) }
     }
 
     fun onMessageChange(text: String) {
         _state.update { it.copy(currentInput = text) }
+    }
+
+    fun toggleSettingsPanel() {
+        _state.update { it.copy(isSettingsPanelOpen = !it.isSettingsPanelOpen) }
     }
 
     fun sendMessage() {
@@ -46,11 +46,10 @@ class ChatViewModel : ViewModel() {
                 _state.update { it.copy(isLoading = true, error = null) }
 
                 // Добавляем сообщение пользователя
-                val userMessage = ServerApi.ChatMessage(
+                val userMessage = ChatScreenMessage(
                     id = generateMessageId(),
                     role = ServerApi.MessageRole.USER,
-                    content = messageText,
-                    timestamp = getCurrentTimestamp()
+                    text = messageText,
                 )
                 _state.update {
                     it.copy(
@@ -59,10 +58,17 @@ class ChatViewModel : ViewModel() {
                     )
                 }
 
-                val request = _state.value.let {
+                val request = _state.value.run {
                     ServerApi.Send.Request(
-                        systemPrompt = it.systemPrompt,
-                        messages = it.messages,
+                        systemPrompt = setting.systemPrompt.takeIf { it.isNotBlank() },
+                        temperature = setting.temperature.toFloatOrNull()
+                            ?.takeIf { it in 0.0..1.0 },
+                        messages = messages.map {
+                            ServerApi.ChatMessage(
+                                role = it.role,
+                                content = it.text,
+                            )
+                        },
                     )
                 }
 
@@ -72,11 +78,10 @@ class ChatViewModel : ViewModel() {
                 result.fold(
                     onSuccess = { response ->
                         // Добавляем ответ ассистента
-                        val assistantMessage = ServerApi.ChatMessage(
+                        val assistantMessage = ChatScreenMessage(
                             id = generateMessageId(),
                             role = ServerApi.MessageRole.ASSISTANT,
-                            content = response.response,
-                            timestamp = getCurrentTimestamp()
+                            text = response.response,
                         )
                         _state.update {
                             it.copy(messages = it.messages + assistantMessage)
@@ -103,13 +108,9 @@ class ChatViewModel : ViewModel() {
         _state.update { it.copy(error = null) }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     private fun generateMessageId(): String {
-        return "${getCurrentTimestamp()}-${(0..999).random()}"
-    }
-
-    @OptIn(ExperimentalTime::class)
-    private fun getCurrentTimestamp(): Long {
-        return Clock.System.now().toEpochMilliseconds()
+        return Uuid.random().toHexString()
     }
 
     override fun onCleared() {

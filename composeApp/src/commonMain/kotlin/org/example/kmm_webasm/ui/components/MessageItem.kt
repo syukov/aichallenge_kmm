@@ -14,10 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.example.kmm_webasm.server_api.ServerApi
+import org.example.kmm_webasm.viewmodel.ChatScreenMessage
 
 @Composable
 fun MessageItem(
-    message: ServerApi.ChatMessage,
+    message: ChatScreenMessage,
     modifier: Modifier = Modifier
 ) {
     val isUser = message.role == ServerApi.MessageRole.USER
@@ -43,7 +44,7 @@ fun MessageItem(
                 modifier = Modifier.padding(12.dp)
             ) {
                 Text(
-                    text = message.content,
+                    text = message.text,
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (isUser) {
                         MaterialTheme.colorScheme.onPrimaryContainer
