@@ -16,11 +16,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.example.kmm_webasm.models.ChatMessage
+import org.example.kmm_webasm.server_api.ServerApi
 
 @Composable
 fun MessageList(
-    messages: List<ChatMessage>,
+    messages: List<ServerApi.ChatMessage>,
     isLoading: Boolean,
     modifier: Modifier = Modifier
 ) {

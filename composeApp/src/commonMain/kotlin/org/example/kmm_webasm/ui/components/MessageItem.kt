@@ -13,15 +13,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.example.kmm_webasm.models.ChatMessage
-import org.example.kmm_webasm.models.MessageRole
+import org.example.kmm_webasm.server_api.ServerApi
 
 @Composable
 fun MessageItem(
-    message: ChatMessage,
+    message: ServerApi.ChatMessage,
     modifier: Modifier = Modifier
 ) {
-    val isUser = message.role == MessageRole.USER
+    val isUser = message.role == ServerApi.MessageRole.USER
 
     Row(
         modifier = modifier

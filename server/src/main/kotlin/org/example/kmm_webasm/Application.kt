@@ -48,7 +48,7 @@ fun Application.configureServer(apiKey: String) {
     val messagesApiHandler = MessagesApiHandler(claudeClient)
 
     routing {
-        get("/") { call.respondText("Ktor: ${Greeting().greet()}") }
+        get("/") { call.respondText("Ktor: Hello from Ktor") }
 
         post("/api/send", messagesApiHandler.handle())
     }

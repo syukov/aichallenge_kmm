@@ -4,7 +4,7 @@ import io.ktor.client.HttpClient
 import org.example.kmm_webasm.SERVER_PORT
 import org.example.kmm_webasm.client.ktor.ktorHttpClient
 import org.example.kmm_webasm.client.ktor.ktorPostRequest
-import org.example.kmm_webasm.server_api.messages.ServerApi
+import org.example.kmm_webasm.server_api.ServerApi
 
 class ApiClient {
     private val ktorHttpClient: HttpClient = ktorHttpClient()

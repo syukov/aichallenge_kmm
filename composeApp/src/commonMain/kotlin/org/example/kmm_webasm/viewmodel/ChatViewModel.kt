@@ -8,16 +8,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.example.kmm_webasm.client.ApiClient
-import org.example.kmm_webasm.models.ChatMessage
-import org.example.kmm_webasm.models.MessageRole
-import org.example.kmm_webasm.models.SystemPrompt
-import org.example.kmm_webasm.server_api.messages.ServerApi
+import org.example.kmm_webasm.server_api.ServerApi
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
-data class ChatScreenState(
-    val systemPrompt: SystemPrompt = SystemPrompt(""),
-    val messages: List<ChatMessage> = emptyList(),
+data class ChatScreenScreenState(
+    val systemPrompt: ServerApi.SystemPrompt = ServerApi.SystemPrompt(""),
+    val messages: List<ServerApi.ChatMessage> = emptyList(),
     val currentInput: String = "",
     val isLoading: Boolean = false,
     val error: String? = null
@@ -27,11 +24,11 @@ class ChatViewModel : ViewModel() {
 
     private val apiClient = ApiClient()
 
-    private val _state = MutableStateFlow(ChatScreenState())
-    val state: StateFlow<ChatScreenState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(ChatScreenScreenState())
+    val state: StateFlow<ChatScreenScreenState> = _state.asStateFlow()
 
     fun onSystemPromptChange(text: String) {
-        _state.update { it.copy(systemPrompt = SystemPrompt(text)) }
+        _state.update { it.copy(systemPrompt = ServerApi.SystemPrompt(text)) }
     }
 
     fun onMessageChange(text: String) {
@@ -49,9 +46,9 @@ class ChatViewModel : ViewModel() {
                 _state.update { it.copy(isLoading = true, error = null) }
 
                 // Добавляем сообщение пользователя
-                val userMessage = ChatMessage(
+                val userMessage = ServerApi.ChatMessage(
                     id = generateMessageId(),
-                    role = MessageRole.USER,
+                    role = ServerApi.MessageRole.USER,
                     content = messageText,
                     timestamp = getCurrentTimestamp()
                 )
@@ -75,9 +72,9 @@ class ChatViewModel : ViewModel() {
                 result.fold(
                     onSuccess = { response ->
                         // Добавляем ответ ассистента
-                        val assistantMessage = ChatMessage(
+                        val assistantMessage = ServerApi.ChatMessage(
                             id = generateMessageId(),
-                            role = MessageRole.ASSISTANT,
+                            role = ServerApi.MessageRole.ASSISTANT,
                             content = response.response,
                             timestamp = getCurrentTimestamp()
                         )

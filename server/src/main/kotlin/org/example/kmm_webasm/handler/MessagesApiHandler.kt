@@ -7,8 +7,7 @@ import io.ktor.server.routing.RoutingHandler
 import org.example.kmm_webasm.client.ClaudeClient
 import org.example.kmm_webasm.client.ClaudeRequest
 import org.example.kmm_webasm.client.ClaudeRequest.SystemMessage
-import org.example.kmm_webasm.models.MessageRole
-import org.example.kmm_webasm.server_api.messages.ServerApi
+import org.example.kmm_webasm.server_api.ServerApi
 
 class MessagesApiHandler(
     val claudeClient: ClaudeClient,
@@ -28,8 +27,8 @@ class MessagesApiHandler(
             val messages = serverApiRequest.messages.map { chatMessage ->
                 ClaudeRequest.Message(
                     role = when (chatMessage.role) {
-                        MessageRole.USER -> "user"
-                        MessageRole.ASSISTANT -> "assistant"
+                        ServerApi.MessageRole.USER -> "user"
+                        ServerApi.MessageRole.ASSISTANT -> "assistant"
                     },
                     content = chatMessage.content
                 )
